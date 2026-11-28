@@ -10,6 +10,7 @@ import {
 
 import EmailAnalyzer from './EmailAnalyzer'
 import QRAnalyzer from './QRAnalyzer'
+import FileAnalyzer from './FileAnalyzer'
 import './App.css'
 
 const modules = [
@@ -653,9 +654,11 @@ function App() {
   ) : activePage === 'Email Analyzer' ? (
     <EmailAnalyzer />
   ) : activePage === 'QR Code Analyzer' ? (
-    <QRAnalyzer />
-  ) : (
-    <motion.div
+  <QRAnalyzer />
+) : activePage === 'File Analyzer' ? (
+  <FileAnalyzer />
+) : (
+  <motion.div
               className="placeholder-view glass-panel"
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
