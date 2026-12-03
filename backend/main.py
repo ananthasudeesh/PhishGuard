@@ -1,4 +1,7 @@
-
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+from phishguard.intel import IntelClient
 from io import BytesIO
 from pathlib import PurePath
 
@@ -28,7 +31,16 @@ from backend.report_generator import (
 # ==========================================
 # FASTAPI APPLICATION
 # ==========================================
+BASE_DIR = Path(__file__).resolve().parent.parent
 
+load_dotenv(dotenv_path=BASE_DIR / ".env")
+
+ENABLE_INTEL = (
+    os.getenv("PHISHGUARD_ENABLE_INTEL", "false")
+    .strip().lower() == "true"
+)
+
+intel_client = IntelClient() if ENABLE_INTEL else None
 app = FastAPI(
     title="PhishGuard API",
     description="Multi-Channel Phishing Investigation Platform",
@@ -102,8 +114,9 @@ def run_analysis(analyzer, *args, **kwargs):
     try:
         result = analyzer(
             *args,
-            use_intel=False,
+            use_intel=ENABLE_INTEL,
             online=False,
+            intel=intel_client,
             **kwargs,
         )
 
@@ -210,6 +223,13 @@ def health_check():
         "status": "ok",
         "service": "PhishGuard API",
         "version": "0.1.0",
+        "threat_intelligence": {
+            "enabled": ENABLE_INTEL,
+            "sources": (
+                intel_client.available
+                if intel_client else []
+            ),
+        },
     }
 
 

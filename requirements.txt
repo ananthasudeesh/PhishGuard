@@ -10,3 +10,5 @@ olefile>=0.47,<1
 
 # Development / CI
 pytest>=8,<9
+
+python-dotenv>=1.0
