@@ -57,3 +57,7 @@ test_qr.png
 # Temporary files
 *.log
 *.tmp
+
+# Local threat intelligence datasets
+data/threat_intelligence/*
+!data/threat_intelligence/.gitkeep

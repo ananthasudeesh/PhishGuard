@@ -355,6 +355,43 @@ def _lexical_signals(result: AnalysisResult, normalized: str, parsed, host: str,
             )
         )
 
+
+    # Financial credential context detection
+    import re
+
+    subdomain = (
+        host[:-(len(registrable) + 1)]
+        if host.endswith("." + registrable)
+        else ""
+    )
+
+    host_tokens = set(re.findall(r"[a-z]+", subdomain))
+    path_tokens = set(re.findall(r"[a-z]+", parsed.path.lower()))
+
+    financial_terms = {"bank", "banking", "finance", "payment"}
+    security_terms = {"secure", "security", "verify"}
+    credential_terms = {"password", "login", "credential", "otp"}
+
+    if (
+        host_tokens & financial_terms
+        and host_tokens & security_terms
+        and path_tokens & credential_terms
+    ):
+        result.add(
+            Signal(
+                id="url.financial_credential_context",
+                title="Financial credential phishing pattern",
+                severity=Severity.MEDIUM,
+                category="url",
+                description=(
+                    "Financial and security terminology in a "
+                    "subdomain combined with credential language."
+                ),
+                evidence=host + parsed.path,
+                weight=15,
+            )
+        )
+
     if file_extension(parsed.path) in {
         "exe", "scr", "js", "vbs", "bat", "cmd", "ps1", "hta", "msi",
         "apk", "jar", "lnk", "iso", "img",
@@ -520,6 +557,40 @@ def _intel_signals(
     host: str,
     intel: IntelClient,
 ) -> None:
+    phishtank_lookup = getattr(
+        intel, "phishtank_url", None
+    )
+
+    if callable(phishtank_lookup):
+        phishtank = phishtank_lookup(normalized)
+
+        result.metadata["phishtank"] = phishtank
+
+        if phishtank.get("error"):
+            result.metadata.setdefault(
+                "intel_errors", []
+            ).append(
+                f"PhishTank: {phishtank['error']}"
+            )
+
+        elif phishtank.get("found"):
+            result.add(
+                Signal(
+                    id="intel.phishtank_test",
+                    title="Simulated phishing database match",
+                    severity=Severity.INFO,
+                    category="intel",
+                    description=(
+                        "Exact URL match in the local "
+                        "synthetic phishing test dataset."
+                    ),
+                    evidence=(
+                        f"Target: {phishtank.get('target', '')}"
+                    ),
+                    weight=0,
+                    source="PhishTank Test Dataset",
+                )
+            )
     vt = intel.virustotal_url(normalized)
     result.metadata["virustotal"] = vt.to_dict()
     if vt.error:

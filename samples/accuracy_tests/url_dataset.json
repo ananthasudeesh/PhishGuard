@@ -1,0 +1,42 @@
+[
+  {
+    "url": "https://example.com",
+    "expected": "benign"
+  },
+  {
+    "url": "https://www.google.com",
+    "expected": "benign"
+  },
+  {
+    "url": "https://github.com",
+    "expected": "benign"
+  },
+  {
+    "url": "https://www.microsoft.com",
+    "expected": "benign"
+  },
+  {
+    "url": "https://www.wikipedia.org",
+    "expected": "benign"
+  },
+  {
+    "url": "https://paypal-login.example.com/verify-account",
+    "expected": "phishing"
+  },
+  {
+    "url": "https://secure-bank.example.org/update-password",
+    "expected": "phishing"
+  },
+  {
+    "url": "http://192.0.2.10/login/verify",
+    "expected": "phishing"
+  },
+  {
+    "url": "https://microsoft-security.example.com/reset-password",
+    "expected": "phishing"
+  },
+  {
+    "url": "https://amazon-reward.example.org/claim-prize",
+    "expected": "phishing"
+  }
+]

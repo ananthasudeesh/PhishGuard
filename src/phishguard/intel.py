@@ -12,10 +12,12 @@ import os
 import time
 from dataclasses import dataclass, field
 from typing import Any
+from pathlib import Path
 
 import requests
 
 from .utils import USER_AGENT, rdap_domain_age_days
+from .phishtank import PhishTankClient
 
 _CACHE: dict[str, tuple[float, Any]] = {}
 _CACHE_TTL = 900  # 15 minutes
@@ -81,6 +83,12 @@ class IntelClient:
         self.virustotal_key = virustotal_key or os.getenv("VIRUSTOTAL_API_KEY", "").strip()
         self.safe_browsing_key = safe_browsing_key or os.getenv("GOOGLE_SAFE_BROWSING_API_KEY", "").strip()
         self.urlscan_key = urlscan_key or os.getenv("URLSCAN_API_KEY", "").strip()
+
+        feed_path = os.getenv("PHISHTANK_FEED_PATH", "").strip()
+        self.phishtank_client = (
+            PhishTankClient(Path(feed_path), test_mode=True)
+            if feed_path else None
+        )
 
     @property
     def available(self) -> list[str]:
@@ -279,6 +287,18 @@ class IntelClient:
             permalink="https://transparencyreport.google.com/safe-browsing/search",
         )
         return _cache_set(key, result)
+
+    def phishtank_url(self, url: str) -> dict[str, Any]:
+        if self.phishtank_client is None:
+            return {
+                "source": "PhishTank",
+                "found": False,
+                "malicious": 0,
+                "test_mode": True,
+                "error": "Local database not configured",
+            }
+
+        return self.phishtank_client.lookup(url)
 
     def domain_age(self, domain: str) -> int | None:
         return rdap_domain_age_days(domain)
