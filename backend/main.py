@@ -1,3 +1,4 @@
+from phishguard.classification import classify_incident
 import os
 from pathlib import Path
 from dotenv import load_dotenv
@@ -428,6 +429,7 @@ from backend.investigation_store import register_investigation
 def investigation_response(result):
 
     response = result.to_dict()
+    response["incident_classification"] = classify_incident(result)
 
     response["investigation_token"] = (
         register_investigation(result)

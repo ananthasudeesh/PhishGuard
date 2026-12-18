@@ -1,3 +1,4 @@
+import ThreatClassification from './components/ThreatClassification'
 import SaveCaseButton from './components/SaveCaseButton'
 
 import { useState } from 'react'
@@ -652,7 +653,10 @@ export default function QRAnalyzer() {
 
           {/* DOWNLOAD BUTTON */}
 
-          <SaveCaseButton result={result} />
+          <ThreatClassification
+                  classification={result?.incident_classification}
+                />
+                <SaveCaseButton result={result} />
 
           <div className="report-actions">
 

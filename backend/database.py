@@ -109,3 +109,27 @@ def initialize_database(db_path=None):
 
     with get_connection(db_path) as connection:
         connection.executescript(SCHEMA)
+        connection.execute("BEGIN IMMEDIATE")
+
+        columns = {
+            row[1]
+            for row in connection.execute(
+                "PRAGMA table_info(cases)"
+            )
+        }
+
+        migrations = {
+            "incident_category":
+                "TEXT NOT NULL DEFAULT 'unclassified'",
+            "incident_label":
+                "TEXT NOT NULL DEFAULT 'Not Classified'",
+            "mitre_techniques":
+                "TEXT NOT NULL DEFAULT '[]'",
+        }
+
+        for column, definition in migrations.items():
+            if column not in columns:
+                connection.execute(
+                    f"ALTER TABLE cases ADD COLUMN "
+                    f"{column} {definition}"
+                )

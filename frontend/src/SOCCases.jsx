@@ -10,6 +10,7 @@ import {
   X
 } from 'lucide-react'
 
+import ThreatClassification from './components/ThreatClassification'
 import './SOCCases.css'
 
 const API = 'http://127.0.0.1:8000'
@@ -342,6 +343,14 @@ export default function SOCCases() {
               {Math.round(selected.confidence * 100)}%
             </p>
           </div>
+
+          <ThreatClassification
+            classification={{
+              category: selected.incident_category,
+              label: selected.incident_label,
+              mitre_techniques: selected.mitre_techniques || []
+            }}
+          />
 
           <label htmlFor="soc-status">
             Investigation Status

@@ -6,6 +6,7 @@ from threading import RLock
 from time import monotonic
 
 from phishguard.models import AnalysisResult, Verdict
+from phishguard.classification import classify_incident
 from backend.case_manager import sanitize_target, create_case
 
 TOKEN_TTL = 900
@@ -21,7 +22,7 @@ def _remove_expired():
 
     expired = [
         token
-        for token, (expires, result) in _store.items()
+        for token, (expires, result, classification) in _store.items()
         if expires <= now
     ]
 
@@ -33,6 +34,8 @@ def register_investigation(result):
 
     if result.error:
         raise ValueError("Analysis failed.")
+
+    classification = classify_incident(result)
 
     sanitized = AnalysisResult(
         analyzer=normalize_analyzer(result.analyzer),
@@ -56,7 +59,8 @@ def register_investigation(result):
 
         _store[token] = (
             monotonic() + TOKEN_TTL,
-            sanitized
+            sanitized,
+            classification
         )
 
     return token
@@ -73,12 +77,13 @@ def save_investigation(token, db_path=None):
         if entry is None:
             return None
 
-        _, result = entry
+        _, result, classification = entry
 
         case = create_case(
             result,
             db_path=db_path,
-            target_is_sanitized=True
+            target_is_sanitized=True,
+            classification=classification
         )
 
         _store.pop(token, None)

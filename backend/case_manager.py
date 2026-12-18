@@ -1,5 +1,8 @@
 """SOC investigation case management."""
 
+import json
+
+from phishguard.classification import classify_incident
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 from uuid import uuid4
@@ -8,6 +11,14 @@ from backend.database import (
     get_connection,
     initialize_database
 )
+
+
+def decode_case(row):
+    case = dict(row)
+    case["mitre_techniques"] = json.loads(
+        case["mitre_techniques"]
+    )
+    return case
 
 
 def utc_now():
@@ -74,7 +85,8 @@ def create_case(
     result,
     db_path=None,
     *,
-    target_is_sanitized=False
+    target_is_sanitized=False,
+    classification=None
 ):
 
     if result.error:
@@ -103,6 +115,9 @@ def create_case(
         verdict
     )
 
+    if classification is None:
+        classification = classify_incident(result)
+
     timestamp = utc_now()
 
     case = {
@@ -124,7 +139,10 @@ def create_case(
         "status": "open",
         "analyst_notes": "",
         "created_at": timestamp,
-        "updated_at": timestamp
+        "updated_at": timestamp,
+        "incident_category": classification["category"],
+        "incident_label": classification["label"],
+        "mitre_techniques": classification["mitre_techniques"]
     }
 
     initialize_database(db_path)
@@ -137,16 +155,25 @@ def create_case(
                 case_id, analyzer, target,
                 risk_score, verdict, confidence,
                 severity, priority, status,
-                analyst_notes, created_at, updated_at
+                analyst_notes, created_at, updated_at,
+                incident_category, incident_label,
+                mitre_techniques
             )
             VALUES (
                 :case_id, :analyzer, :target,
                 :risk_score, :verdict, :confidence,
                 :severity, :priority, :status,
-                :analyst_notes, :created_at, :updated_at
+                :analyst_notes, :created_at, :updated_at,
+                :incident_category, :incident_label,
+                :mitre_techniques
             )
             """,
-            case
+            {
+                **case,
+                "mitre_techniques": json.dumps(
+                    case["mitre_techniques"]
+                )
+            }
         )
 
     return case
@@ -203,7 +230,7 @@ def list_cases(status=None, limit=100, db_path=None):
                 (status, limit)
             ).fetchall()
 
-        return [dict(row) for row in rows]
+        return [decode_case(row) for row in rows]
 
 
 def get_case(case_id, db_path=None):
@@ -218,7 +245,7 @@ def get_case(case_id, db_path=None):
             (case_id,)
         ).fetchone()
 
-        return dict(row) if row else None
+        return decode_case(row) if row else None
 
 
 def update_case(
@@ -250,7 +277,7 @@ def update_case(
         if row is None:
             return None
 
-        case = dict(row)
+        case = decode_case(row)
 
         if status is not None:
 
