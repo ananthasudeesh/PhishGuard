@@ -59,7 +59,7 @@ app.add_middleware(
         "http://127.0.0.1:5173",
     ],
     allow_credentials=False,
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PATCH"],
     allow_headers=["Content-Type"],
 )
 
@@ -245,7 +245,7 @@ def url_analysis(request: URLAnalysisRequest):
         request.url,
     )
 
-    return result.to_dict()
+    return investigation_response(result)
 
 
 @app.post("/api/report/url")
@@ -280,7 +280,7 @@ async def email_analysis(
         max_attachments=5,
     )
 
-    return result.to_dict()
+    return investigation_response(result)
 
 
 @app.post("/api/report/email")
@@ -320,7 +320,7 @@ async def qr_analysis(
         max_urls=3,
     )
 
-    return result.to_dict()
+    return investigation_response(result)
 
 
 @app.post("/api/report/qr")
@@ -357,7 +357,7 @@ async def file_analysis(
         MAX_FILE_SIZE,
     )
 
-    return result.to_dict()
+    return investigation_response(result)
 
 
 @app.post("/api/report/file")
@@ -393,7 +393,7 @@ def social_analysis(
         max_urls=3,
     )
 
-    return result.to_dict()
+    return investigation_response(result)
 
 
 @app.post("/api/report/social")
@@ -412,3 +412,27 @@ def social_report(
         result,
         "Social",
     )
+
+
+# SOC Case Management API
+from backend.case_routes import router as case_router
+
+app.include_router(case_router)
+
+
+
+# Temporary investigation registration
+from backend.investigation_store import register_investigation
+
+
+def investigation_response(result):
+
+    response = result.to_dict()
+
+    response["investigation_token"] = (
+        register_investigation(result)
+    )
+
+    response["investigation_expires_in"] = 900
+
+    return response

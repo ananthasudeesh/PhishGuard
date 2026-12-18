@@ -1,0 +1,93 @@
+.save-case-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.save-case-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 13px 20px;
+  border: 1px solid rgba(34, 211, 238, 0.5);
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    rgba(8, 145, 178, 0.25),
+    rgba(124, 58, 237, 0.18)
+  );
+  color: #67e8f9;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.save-case-button:hover:not(:disabled) {
+  border-color: #22d3ee;
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.18);
+  transform: translateY(-1px);
+}
+
+.save-case-button:disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+
+.save-case-button.case-saved {
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.5);
+  background: rgba(22, 163, 74, 0.12);
+}
+
+.case-success-message {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(22, 163, 74, 0.08);
+  border: 1px solid rgba(74, 222, 128, 0.2);
+  color: #86efac;
+  font-size: 12px;
+}
+
+.case-error-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 8px;
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.1);
+  font-size: 12px;
+}
+
+.case-privacy-note {
+  color: #94a3b8;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.case-spinner {
+  animation: case-spin 1s linear infinite;
+}
+
+@keyframes case-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .save-case-button {
+    transition: none;
+  }
+
+  .case-spinner {
+    animation: none;
+  }
+}

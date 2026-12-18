@@ -1,3 +1,4 @@
+import SaveCaseButton from './components/SaveCaseButton'
 
 import { useState } from 'react'
 import { motion } from 'motion/react'
@@ -786,6 +787,8 @@ export default function SocialAnalyzer() {
           </p>
 
           {/* PDF DOWNLOAD */}
+
+          <SaveCaseButton result={result} />
 
           <div className="report-actions">
 

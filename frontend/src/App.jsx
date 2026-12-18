@@ -1,3 +1,4 @@
+import SaveCaseButton from './components/SaveCaseButton'
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
@@ -12,6 +13,8 @@ import EmailAnalyzer from './EmailAnalyzer'
 import QRAnalyzer from './QRAnalyzer'
 import FileAnalyzer from './FileAnalyzer'
 import SocialAnalyzer from './SocialAnalyzer'
+import SOCCases from './SOCCases'
+import { FolderOpen } from 'lucide-react'
 import './App.css'
 
 const modules = [
@@ -21,6 +24,7 @@ const modules = [
   { name: 'QR Code Analyzer', Icon: QrCode },
   { name: 'File Analyzer', Icon: FileSearch },
   { name: 'Social Media Analyzer', Icon: Share2 },
+  { name: 'SOC Case Management', Icon: FolderOpen },
 ]
 
 function ThreatGlobe() {
@@ -453,7 +457,9 @@ function URLAnalyzer() {
               Review the context before acting.
             </p>
 
-            <div className="report-actions">
+            <SaveCaseButton result={result} />
+
+          <div className="report-actions">
               <button
                 type="button"
                 className="download-report-button"
@@ -517,8 +523,8 @@ function Dashboard({ navigate }) {
         <div className="metric-card metric-blue">
           <ShieldCheck size={26} />
           <span>CONNECTED ANALYZERS</span>
-          <strong>03</strong>
-          <small>URL, Email and QR APIs</small>
+          <strong>05</strong>
+          <small>All five analyzer APIs</small>
         </div>
       </div>
 
@@ -527,12 +533,14 @@ function Dashboard({ navigate }) {
       </h2>
 
       <div className="module-grid">
-        {modules.slice(1).map(({ name, Icon }) => {
+        {modules.filter(module => module.name.endsWith('Analyzer')).map(({ name, Icon }) => {
           const connected = [
-        'URL Analyzer',
-        'Email Analyzer',
-        'QR Code Analyzer',
-        ].includes(name)
+            'URL Analyzer',
+            'Email Analyzer',
+            'QR Code Analyzer',
+            'File Analyzer',
+            'Social Media Analyzer',
+          ].includes(name)
 
           return (
             <motion.button
@@ -660,6 +668,8 @@ function App() {
   <FileAnalyzer />
 ) : activePage === 'Social Media Analyzer' ? (
   <SocialAnalyzer />
+) : activePage === 'SOC Case Management' ? (
+  <SOCCases />
 ) : (
   <motion.div
               className="placeholder-view glass-panel"

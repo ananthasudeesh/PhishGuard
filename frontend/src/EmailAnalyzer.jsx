@@ -1,3 +1,4 @@
+import SaveCaseButton from './components/SaveCaseButton'
 
 import { useState } from 'react'
 import { motion } from 'motion/react'
@@ -500,6 +501,8 @@ export default function EmailAnalyzer() {
           {/* -----------------------------------
               PDF DOWNLOAD BUTTON
           ----------------------------------- */}
+
+          <SaveCaseButton result={result} />
 
           <div className="report-actions">
 
