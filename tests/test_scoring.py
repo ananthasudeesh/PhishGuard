@@ -48,3 +48,86 @@ def test_finalize_sets_summary_and_recommendations():
     assert result.verdict is Verdict.SUSPICIOUS
     assert result.summary
     assert result.recommendations
+
+
+def test_duplicate_effective_weight():
+    from dataclasses import replace
+
+    first = replace(
+        signal("duplicate", 60),
+        confidence=0.5
+    )
+    second = signal("duplicate", 50)
+
+    assert score_signals([first, second]) == 50
+    assert score_signals([second, first]) == 50
+
+
+def test_duplicate_score_not_inflated():
+    indicator = signal("duplicate", 20)
+
+    assert score_signals([indicator] * 10) == 20
+
+
+def test_duplicate_confidence_not_inflated():
+    from phishguard.scoring import confidence_for
+
+    indicator = signal("confidence", 30)
+
+    assert confidence_for([indicator]) == confidence_for(
+        [indicator] * 10
+    )
+
+
+def test_verdict_boundary_values():
+    for score, expected in [
+        (34, Verdict.LIKELY_SAFE),
+        (35, Verdict.SUSPICIOUS),
+        (69, Verdict.SUSPICIOUS),
+        (70, Verdict.MALICIOUS),
+    ]:
+        assert verdict_for(
+            score, [signal("boundary", score)]
+        ) is expected
+
+
+def test_weak_critical_duplicate_does_not_escalate():
+    from phishguard.models import AnalysisResult
+
+    result = AnalysisResult(
+        analyzer="test",
+        target="synthetic-test"
+    )
+
+    result.add(signal("duplicate", 55, Severity.MEDIUM))
+    result.add(signal("duplicate", 5, Severity.CRITICAL))
+
+    finalize(result)
+
+    assert result.score == 55
+    assert result.verdict is Verdict.SUSPICIOUS
+
+
+def test_genuine_critical_signal_escalates():
+    indicator = signal("critical", 55, Severity.CRITICAL)
+
+    assert verdict_for(55, [indicator]) is Verdict.MALICIOUS
+
+
+def test_failed_analysis_returns_unknown():
+    from phishguard.models import AnalysisResult
+
+    result = AnalysisResult(
+        analyzer="test",
+        target="synthetic-test",
+        error="Simulated analysis failure"
+    )
+
+    result.add(signal("critical", 85, Severity.CRITICAL))
+
+    finalize(result)
+
+    assert result.score == 0
+    assert result.verdict is Verdict.UNKNOWN
+    assert result.confidence == 0.0
+    assert result.error

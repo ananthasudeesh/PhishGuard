@@ -10,22 +10,40 @@ from __future__ import annotations
 from .models import AnalysisResult, Severity, Signal, Verdict, sort_signals
 
 
-def score_signals(signals: list[Signal]) -> int:
-    if not signals:
-        return 0
-    # If the same indicator is added twice (for example from a nested URL
-    # and from the parent email), keep only the strongest instance.
+def unique_signals(signals: list[Signal]) -> list[Signal]:
+    """Keep the strongest effective contribution for each signal ID."""
     best: dict[str, Signal] = {}
+
     for signal in signals:
         current = best.get(signal.id)
-        if current is None or signal.weight > current.weight:
+
+        if current is None or (
+            signal.weight * signal.confidence
+            > current.weight * current.confidence
+        ):
             best[signal.id] = signal
-    total = sum(signal.weight * signal.confidence for signal in best.values())
-    return min(100, round(total))
+
+    return list(best.values())
+
+
+def score_signals(signals: list[Signal]) -> int:
+    unique = unique_signals(signals)
+
+    total = sum(
+        signal.weight * signal.confidence
+        for signal in unique
+    )
+
+    return max(0, min(100, round(total)))
 
 
 def verdict_for(score: int, signals: list[Signal]) -> Verdict:
-    critical = any(signal.severity is Severity.CRITICAL for signal in signals)
+    signals = unique_signals(signals)
+    critical = any(
+        signal.severity is Severity.CRITICAL
+        and signal.weight * signal.confidence > 0
+        for signal in signals
+    )
     if score >= 70 or (critical and score >= 50):
         return Verdict.MALICIOUS
     if score >= 35:
@@ -35,14 +53,30 @@ def verdict_for(score: int, signals: list[Signal]) -> Verdict:
     return Verdict.UNKNOWN
 
 
-def confidence_for(signals: list[Signal], metadata: dict | None = None) -> float:
-    """A rough confidence estimate, not a statistical probability."""
-    if not signals:
+def confidence_for(
+    signals: list[Signal],
+    metadata: dict | None = None
+) -> float:
+    """Heuristic confidence estimate, not a statistical probability."""
+
+    unique = unique_signals(signals)
+
+    if not unique:
         return 0.25
-    categories = {signal.category for signal in signals}
+
+    categories = {
+        signal.category for signal in unique
+    }
+
     data_points = len(metadata or {})
-    value = 0.40 + min(0.25, len(signals) * 0.03) + min(0.20, len(categories) * 0.05)
-    value += min(0.10, data_points * 0.01)
+
+    value = (
+        0.40
+        + min(0.25, len(unique) * 0.03)
+        + min(0.20, len(categories) * 0.05)
+        + min(0.10, data_points * 0.01)
+    )
+
     return round(min(0.95, value), 2)
 
 
@@ -82,6 +116,17 @@ def default_recommendations(result: AnalysisResult) -> list[str]:
 
 def finalize(result: AnalysisResult) -> AnalysisResult:
     result.signals = sort_signals(result.signals)
+
+    if result.error:
+        result.score = 0
+        result.verdict = Verdict.UNKNOWN
+        result.confidence = 0.0
+        result.summary = _summary(result)
+        result.recommendations = [
+            "Analysis could not be completed. Retry or request manual investigation."
+        ]
+        return result
+
     result.score = score_signals(result.signals)
     result.verdict = verdict_for(result.score, result.signals)
     result.confidence = confidence_for(result.signals, result.metadata)

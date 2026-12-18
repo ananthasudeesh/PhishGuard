@@ -33,7 +33,16 @@ for item in dataset:
 
     score = result.score
 
-    predicted = "phishing" if score >= 30 else "benign"
+    verdict = str(result.verdict)
+
+    if verdict in ("suspicious", "malicious"):
+        predicted = "phishing"
+    elif verdict == "likely_safe":
+        predicted = "benign"
+    else:
+        raise RuntimeError(
+            f"Unclassified analysis verdict: {verdict}"
+        )
 
     if expected == "phishing" and predicted == "phishing":
         TP += 1
@@ -56,6 +65,7 @@ for item in dataset:
         "expected": expected,
         "predicted": predicted,
         "score": score,
+        "verdict": verdict,
         "classification": classification
     })
 
@@ -95,7 +105,7 @@ print(f"Execution Time: {elapsed:.4f} seconds")
 
 report = {
     "total_samples": total,
-    "risk_threshold": 30,
+    "classification_method": "backend_verdict",
     "external_intelligence": False,
     "dataset_type": "synthetic evaluation",
     "true_positives": TP,

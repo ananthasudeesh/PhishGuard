@@ -199,7 +199,7 @@ function URLAnalyzer() {
   ).replaceAll('_', ' ')
 
   const score = Number(result?.score) || 0
-  const safe = score < 30
+  const safe = result?.verdict === 'likely_safe'
 
   const confidence = Math.round(
     (Number(result?.confidence) || 0) * 100

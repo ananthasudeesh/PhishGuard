@@ -184,7 +184,7 @@ export default function EmailAnalyzer() {
     result?.verdict || 'Unknown'
   ).replaceAll('_', ' ')
 
-  const safe = score < 30
+  const safe = result?.verdict === 'likely_safe'
 
   return (
     <motion.div

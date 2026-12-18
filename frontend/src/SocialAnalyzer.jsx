@@ -453,7 +453,7 @@ export default function SocialAnalyzer() {
 
             <div
               className={`metric-card ${
-                score < 30
+                result?.verdict === 'likely_safe'
                   ? 'verdict-safe'
                   : 'verdict-warning'
               }`}
