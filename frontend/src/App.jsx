@@ -15,6 +15,8 @@ import QRAnalyzer from './QRAnalyzer'
 import FileAnalyzer from './FileAnalyzer'
 import SocialAnalyzer from './SocialAnalyzer'
 import SOCCases from './SOCCases'
+import SOCAnalytics from './SOCAnalytics'
+import { BarChart3 as AnalyticsIcon } from 'lucide-react'
 import { FolderOpen } from 'lucide-react'
 import './App.css'
 
@@ -25,6 +27,7 @@ const modules = [
   { name: 'QR Code Analyzer', Icon: QrCode },
   { name: 'File Analyzer', Icon: FileSearch },
   { name: 'Social Media Analyzer', Icon: Share2 },
+  { name: 'SOC Analytics', Icon: AnalyticsIcon },
   { name: 'SOC Case Management', Icon: FolderOpen },
 ]
 
@@ -672,7 +675,9 @@ function App() {
   <FileAnalyzer />
 ) : activePage === 'Social Media Analyzer' ? (
   <SocialAnalyzer />
-) : activePage === 'SOC Case Management' ? (
+) : activePage === 'SOC Analytics' ? (
+          <SOCAnalytics />
+        ) : activePage === 'SOC Case Management' ? (
   <SOCCases />
 ) : (
   <motion.div

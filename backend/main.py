@@ -438,3 +438,8 @@ def investigation_response(result):
     response["investigation_expires_in"] = 900
 
     return response
+
+
+from backend.analytics_routes import router as analytics_router
+
+app.include_router(analytics_router)
