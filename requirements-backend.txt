@@ -1,0 +1,25 @@
+# PhishGuard - Backend runtime
+
+# Core investigation engines
+requests>=2.32,<3
+dnspython>=2.7,<3
+tldextract>=5.1,<6
+beautifulsoup4>=4.12,<5
+Pillow>=10,<12
+opencv-python-headless>=4.10,<6
+olefile>=0.47,<1
+
+# FastAPI backend
+fastapi==0.165.0
+uvicorn==0.54.0
+python-multipart==0.0.33
+
+# Authentication and validation
+argon2-cffi==25.1.0
+email-validator==2.4.0
+
+# PDF report generation
+reportlab==5.1.0
+
+# Environment configuration
+python-dotenv==1.2.4
