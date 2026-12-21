@@ -1,0 +1,73 @@
+.secure-logout-button {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border: 1px solid rgba(248, 113, 113, .35);
+  border-radius: 10px;
+  background: #111827;
+  color: #fca5a5;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .3);
+}
+
+.secure-logout-button:hover {
+  background: #450a0a;
+  border-color: #f87171;
+}
+
+.secure-logout-button:focus-visible {
+  outline: 2px solid #f87171;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .secure-logout-button {
+    right: 12px;
+    bottom: 12px;
+  }
+}
+
+.session-role-indicator {
+  position: fixed;
+  right: 24px;
+  bottom: 76px;
+  z-index: 999;
+  padding: 7px 12px;
+  border: 1px solid rgba(34, 211, 238, .2);
+  border-radius: 8px;
+  background: #0f172a;
+  color: #67e8f9;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.session-warning {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1100;
+  width: min(90%, 480px);
+  padding: 12px;
+  border: 1px solid #f59e0b;
+  border-radius: 10px;
+  background: #1c1917;
+  color: #fcd34d;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .session-role-indicator {
+    right: 12px;
+    bottom: 64px;
+  }
+}
+

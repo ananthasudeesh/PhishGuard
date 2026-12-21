@@ -1,3 +1,4 @@
+import { authenticatedFetch } from './apiClient'
 import { useEffect, useState } from 'react'
 import {
   FolderOpen,
@@ -48,7 +49,7 @@ export default function SOCCases() {
     setError('')
 
     try {
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API}/api/cases?limit=500`
       )
 
@@ -86,7 +87,7 @@ export default function SOCCases() {
     setMessage('')
 
     try {
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API}/api/cases/${selected.case_id}`,
         {
           method: 'PATCH',

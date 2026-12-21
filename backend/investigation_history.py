@@ -1,4 +1,4 @@
-"""Filtered SOC investigation history."""
+"""Filtered SOC investigation history using parameterized SQL."""
 
 from datetime import date, timedelta
 
@@ -33,36 +33,24 @@ def get_history(
     if start_date and end_date and start_date > end_date:
         raise ValueError("Invalid date range.")
 
-    conditions = []
-    parameters = []
+    start = start_date.isoformat() if start_date else None
 
-    filters = {
-        "analyzer": analyzer,
-        "verdict": verdict,
-        "severity": severity,
-        "status": status,
-        "incident_category": category,
-    }
-
-    for field, value in filters.items():
-        if value:
-            conditions.append(f"{field} = ?")
-            parameters.append(value)
-
-    if start_date:
-        conditions.append("created_at >= ?")
-        parameters.append(start_date.isoformat())
-
-    if end_date:
-        conditions.append("created_at < ?")
-        parameters.append(
-            (end_date + timedelta(days=1)).isoformat()
-        )
-
-    where = (
-        " WHERE " + " AND ".join(conditions)
-        if conditions else ""
+    end = (
+        (end_date + timedelta(days=1)).isoformat()
+        if end_date else None
     )
+
+    parameters = {
+        "analyzer": analyzer or None,
+        "verdict": verdict or None,
+        "severity": severity or None,
+        "status": status or None,
+        "category": category or None,
+        "start": start,
+        "end": end,
+        "limit": limit,
+        "offset": (page - 1) * limit,
+    }
 
     initialize_database(db_path)
 
@@ -71,7 +59,16 @@ def get_history(
         connection.execute("BEGIN")
 
         total = connection.execute(
-            "SELECT COUNT(*) FROM cases" + where,
+            """
+            SELECT COUNT(*) FROM cases
+            WHERE (:analyzer IS NULL OR analyzer = :analyzer)
+              AND (:verdict IS NULL OR verdict = :verdict)
+              AND (:severity IS NULL OR severity = :severity)
+              AND (:status IS NULL OR status = :status)
+              AND (:category IS NULL OR incident_category = :category)
+              AND (:start IS NULL OR created_at >= :start)
+              AND (:end IS NULL OR created_at < :end)
+            """,
             parameters,
         ).fetchone()[0]
 
@@ -90,13 +87,17 @@ def get_history(
                 created_at,
                 updated_at
             FROM cases
-            """
-            + where
-            + """
+            WHERE (:analyzer IS NULL OR analyzer = :analyzer)
+              AND (:verdict IS NULL OR verdict = :verdict)
+              AND (:severity IS NULL OR severity = :severity)
+              AND (:status IS NULL OR status = :status)
+              AND (:category IS NULL OR incident_category = :category)
+              AND (:start IS NULL OR created_at >= :start)
+              AND (:end IS NULL OR created_at < :end)
             ORDER BY created_at DESC, case_id DESC
-            LIMIT ? OFFSET ?
+            LIMIT :limit OFFSET :offset
             """,
-            parameters + [limit, (page - 1) * limit],
+            parameters,
         ).fetchall()
 
     return {

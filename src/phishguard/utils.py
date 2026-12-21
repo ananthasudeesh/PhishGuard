@@ -422,8 +422,8 @@ def contains_any(text: str, words: Iterable[str]) -> list[str]:
 def hash_bytes(data: bytes) -> dict[str, str]:
     return {
         "sha256": hashlib.sha256(data).hexdigest(),
-        "sha1": hashlib.sha1(data).hexdigest(),
-        "md5": hashlib.md5(data).hexdigest(),
+        "sha1": hashlib.sha1(data, usedforsecurity=False).hexdigest(),
+        "md5": hashlib.md5(data, usedforsecurity=False).hexdigest(),
     }
 
 

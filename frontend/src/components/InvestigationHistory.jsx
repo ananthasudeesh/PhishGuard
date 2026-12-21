@@ -1,3 +1,4 @@
+import { authenticatedFetch } from '../apiClient'
 import { useEffect, useState } from 'react'
 import {
   History,
@@ -70,7 +71,7 @@ export default function InvestigationHistory({ refresh = 0 }) {
       })
 
       try {
-        const response = await fetch(
+        const response = await authenticatedFetch(
           `${API}/api/analytics/history?${params}`,
           { signal: controller.signal }
         )

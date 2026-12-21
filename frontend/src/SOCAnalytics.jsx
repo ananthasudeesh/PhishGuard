@@ -1,3 +1,4 @@
+import { authenticatedFetch } from './apiClient'
 import { useEffect, useState } from 'react'
 import {
   Activity,
@@ -127,7 +128,7 @@ export default function SOCAnalytics() {
       setError('')
 
       try {
-        const response = await fetch(
+        const response = await authenticatedFetch(
           `${API}/api/analytics/summary`,
           { signal: controller.signal }
         )
@@ -187,13 +188,13 @@ export default function SOCAnalytics() {
           Refresh
         </button>
 
-        <a
+        <button
+          type="button"
           className="analytics-refresh"
-          href={`${API}/api/analytics/export/csv`}
-          download="phishguard-investigations.csv"
+          onClick={downloadSecureCSV}
         >
           Export CSV
-        </a>
+        </button>
       </header>
 
       {loading && (
@@ -334,4 +335,41 @@ export default function SOCAnalytics() {
       )}
     </section>
   )
+}
+
+
+async function downloadSecureCSV() {
+  try {
+    const response = await authenticatedFetch(
+      `${API}/api/analytics/export/csv`
+    )
+
+    if (!response.ok) {
+      throw new Error('CSV export failed.')
+    }
+
+    const blob = await response.blob()
+    const objectURL = URL.createObjectURL(blob)
+
+    try {
+      const link = document.createElement('a')
+      link.href = objectURL
+      link.download = 'phishguard-investigations.csv'
+
+      document.body.appendChild(link)
+
+      try {
+        link.click()
+      } finally {
+        link.remove()
+      }
+    } finally {
+      setTimeout(() => URL.revokeObjectURL(objectURL), 1000)
+    }
+
+  } catch {
+    window.alert(
+      'CSV export failed. Verify your authentication and connection.'
+    )
+  }
 }

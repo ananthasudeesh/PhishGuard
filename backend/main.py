@@ -1,3 +1,8 @@
+from fastapi import Depends
+from backend.authorization import (
+    require_admin,
+    require_analyzer_access,
+)
 from phishguard.classification import classify_incident
 import os
 from pathlib import Path
@@ -58,10 +63,12 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "http://localhost:4173",
+        "http://127.0.0.1:4173",
     ],
     allow_credentials=False,
     allow_methods=["GET", "POST", "PATCH"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 
@@ -238,18 +245,21 @@ def health_check():
 # 01. URL ANALYZER
 # ==========================================
 
-@app.post("/api/analyze/url")
-def url_analysis(request: URLAnalysisRequest):
+@app.post("/api/analyze/url", dependencies=[Depends(require_analyzer_access)])
+def url_analysis(
+    request: URLAnalysisRequest,
+    identity=Depends(require_analyzer_access),
+):
 
     result = run_analysis(
         analyze_url,
         request.url,
     )
 
-    return investigation_response(result)
+    return investigation_response(result, identity)
 
 
-@app.post("/api/report/url")
+@app.post("/api/report/url", dependencies=[Depends(require_analyzer_access)])
 def url_report(request: URLAnalysisRequest):
 
     result = run_analysis(
@@ -268,9 +278,10 @@ def url_report(request: URLAnalysisRequest):
 # 02. EMAIL ANALYZER
 # ==========================================
 
-@app.post("/api/analyze/email")
+@app.post("/api/analyze/email", dependencies=[Depends(require_analyzer_access)])
 async def email_analysis(
     file: UploadFile = File(...),
+    identity=Depends(require_analyzer_access),
 ):
     result = await process_upload(
         file,
@@ -281,10 +292,10 @@ async def email_analysis(
         max_attachments=5,
     )
 
-    return investigation_response(result)
+    return investigation_response(result, identity)
 
 
-@app.post("/api/report/email")
+@app.post("/api/report/email", dependencies=[Depends(require_analyzer_access)])
 async def email_report(
     file: UploadFile = File(...),
 ):
@@ -309,9 +320,10 @@ async def email_report(
 # 03. QR CODE ANALYZER
 # ==========================================
 
-@app.post("/api/analyze/qr")
+@app.post("/api/analyze/qr", dependencies=[Depends(require_analyzer_access)])
 async def qr_analysis(
     file: UploadFile = File(...),
+    identity=Depends(require_analyzer_access),
 ):
     result = await process_upload(
         file,
@@ -321,10 +333,10 @@ async def qr_analysis(
         max_urls=3,
     )
 
-    return investigation_response(result)
+    return investigation_response(result, identity)
 
 
-@app.post("/api/report/qr")
+@app.post("/api/report/qr", dependencies=[Depends(require_analyzer_access)])
 async def qr_report(
     file: UploadFile = File(...),
 ):
@@ -348,9 +360,10 @@ async def qr_report(
 # 04. FILE ANALYZER
 # ==========================================
 
-@app.post("/api/analyze/file")
+@app.post("/api/analyze/file", dependencies=[Depends(require_analyzer_access)])
 async def file_analysis(
     file: UploadFile = File(...),
+    identity=Depends(require_analyzer_access),
 ):
     result = await process_upload(
         file,
@@ -358,10 +371,10 @@ async def file_analysis(
         MAX_FILE_SIZE,
     )
 
-    return investigation_response(result)
+    return investigation_response(result, identity)
 
 
-@app.post("/api/report/file")
+@app.post("/api/report/file", dependencies=[Depends(require_analyzer_access)])
 async def file_report(
     file: UploadFile = File(...),
 ):
@@ -383,9 +396,10 @@ async def file_report(
 # 05. SOCIAL MEDIA ANALYZER
 # ==========================================
 
-@app.post("/api/analyze/social")
+@app.post("/api/analyze/social", dependencies=[Depends(require_analyzer_access)])
 def social_analysis(
     request: SocialAnalysisRequest,
+    identity=Depends(require_analyzer_access),
 ):
     result = run_analysis(
         analyze_social,
@@ -394,10 +408,10 @@ def social_analysis(
         max_urls=3,
     )
 
-    return investigation_response(result)
+    return investigation_response(result, identity)
 
 
-@app.post("/api/report/social")
+@app.post("/api/report/social", dependencies=[Depends(require_analyzer_access)])
 def social_report(
     request: SocialAnalysisRequest,
 ):
@@ -418,7 +432,7 @@ def social_report(
 # SOC Case Management API
 from backend.case_routes import router as case_router
 
-app.include_router(case_router)
+app.include_router(case_router, dependencies=[Depends(require_admin)])
 
 
 
@@ -426,20 +440,77 @@ app.include_router(case_router)
 from backend.investigation_store import register_investigation
 
 
-def investigation_response(result):
+def investigation_response(result, identity):
 
     response = result.to_dict()
-    response["incident_classification"] = classify_incident(result)
 
-    response["investigation_token"] = (
-        register_investigation(result)
+    response["incident_classification"] = (
+        classify_incident(result)
     )
 
-    response["investigation_expires_in"] = 900
+    if identity["role"] == "admin":
+
+        response["investigation_token"] = (
+            register_investigation(result)
+        )
+
+        response["investigation_expires_in"] = 900
 
     return response
 
 
 from backend.analytics_routes import router as analytics_router
 
-app.include_router(analytics_router)
+app.include_router(analytics_router, dependencies=[Depends(require_admin)])
+
+
+@app.get(
+    "/api/auth/verify",
+    dependencies=[Depends(require_admin)],
+)
+def verify_authentication():
+    return {
+        "authenticated": True,
+        "role": "admin",
+    }
+
+
+# Application security middleware
+from backend.rate_limiter import RateLimitMiddleware
+from backend.security_headers import SecurityHeadersMiddleware
+
+app.add_middleware(RateLimitMiddleware)
+app.add_middleware(SecurityHeadersMiddleware)
+
+
+# User authentication API
+from backend.auth_routes import router as auth_router
+
+app.include_router(auth_router)
+
+
+# Secure email-first registration
+from backend.registration_routes import router as registration_router
+
+app.include_router(registration_router)
+
+from backend.profile_routes import router as profile_router
+
+app.include_router(profile_router)
+
+from backend.password_routes import router as password_router
+
+app.include_router(password_router)
+
+from backend.recovery_routes import router as recovery_router
+
+app.include_router(recovery_router)
+
+
+
+
+
+# Administrator user management
+from backend.admin_routes import router as admin_router
+
+app.include_router(admin_router)

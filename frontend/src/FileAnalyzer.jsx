@@ -1,3 +1,4 @@
+import { authenticatedFetch } from './apiClient'
 import ThreatClassification from './components/ThreatClassification'
 import SaveCaseButton from './components/SaveCaseButton'
 
@@ -73,7 +74,7 @@ export default function FileAnalyzer() {
       const formData = new FormData()
       formData.append('file', file)
 
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API}/api/analyze/file`,
         {
           method: 'POST',
@@ -119,7 +120,7 @@ export default function FileAnalyzer() {
       const formData = new FormData()
       formData.append('file', file)
 
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API}/api/report/file`,
         {
           method: 'POST',

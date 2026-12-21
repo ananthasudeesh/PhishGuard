@@ -1,3 +1,4 @@
+import { authenticatedFetch } from './apiClient'
 import ThreatClassification from './components/ThreatClassification'
 import SaveCaseButton from './components/SaveCaseButton'
 
@@ -16,6 +17,8 @@ import FileAnalyzer from './FileAnalyzer'
 import SocialAnalyzer from './SocialAnalyzer'
 import SOCCases from './SOCCases'
 import SOCAnalytics from './SOCAnalytics'
+import AdminUsers from './AdminUsers'
+import { Users as UsersIcon } from 'lucide-react'
 import { BarChart3 as AnalyticsIcon } from 'lucide-react'
 import { FolderOpen } from 'lucide-react'
 import './App.css'
@@ -27,8 +30,9 @@ const modules = [
   { name: 'QR Code Analyzer', Icon: QrCode },
   { name: 'File Analyzer', Icon: FileSearch },
   { name: 'Social Media Analyzer', Icon: Share2 },
-  { name: 'SOC Analytics', Icon: AnalyticsIcon },
-  { name: 'SOC Case Management', Icon: FolderOpen },
+  { name: 'SOC Analytics', Icon: AnalyticsIcon, adminOnly: true },
+  { name: 'SOC Case Management', Icon: FolderOpen, adminOnly: true },
+  { name: 'User Management', Icon: UsersIcon, adminOnly: true },
 ]
 
 function ThreatGlobe() {
@@ -96,7 +100,7 @@ function RiskGauge({ score }) {
   )
 }
 
-function URLAnalyzer() {
+export function URLAnalyzer() {
   const [url, setUrl] = useState('')
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
@@ -117,7 +121,7 @@ function URLAnalyzer() {
     setError('')
 
     try {
-      const response = await fetch(
+      const response = await authenticatedFetch(
         'http://127.0.0.1:8000/api/analyze/url',
         {
           method: 'POST',
@@ -159,7 +163,7 @@ function URLAnalyzer() {
     setError('')
 
     try {
-      const response = await fetch(
+      const response = await authenticatedFetch(
         'http://127.0.0.1:8000/api/report/url',
         {
           method: 'POST',
@@ -585,7 +589,13 @@ function Dashboard({ navigate }) {
   )
 }
 
-function App() {
+function App({ role }) {
+  const isAdmin = role === 'admin'
+
+  const visibleModules = modules.filter(
+    module => isAdmin || !module.adminOnly
+  )
+
   const [activePage, setActivePage] = useState(
     'Dashboard'
   )
@@ -613,7 +623,7 @@ function App() {
         </div>
 
         <nav aria-label="Main navigation">
-          {modules.map(({ name, Icon }) => (
+          {visibleModules.map(({ name, Icon }) => (
             <button
               key={name}
               type="button"
@@ -675,10 +685,12 @@ function App() {
   <FileAnalyzer />
 ) : activePage === 'Social Media Analyzer' ? (
   <SocialAnalyzer />
-) : activePage === 'SOC Analytics' ? (
+) : isAdmin && activePage === 'SOC Analytics' ? (
           <SOCAnalytics />
-        ) : activePage === 'SOC Case Management' ? (
+        ) : isAdmin && activePage === 'SOC Case Management' ? (
   <SOCCases />
+) : isAdmin && activePage === 'User Management' ? (
+  <AdminUsers />
 ) : (
   <motion.div
               className="placeholder-view glass-panel"

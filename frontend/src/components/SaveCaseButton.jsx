@@ -1,3 +1,5 @@
+import { useAuth } from '../AuthContext'
+import { authenticatedFetch } from '../apiClient'
 import './SaveCaseButton.css'
 import { useState } from 'react'
 import {
@@ -13,6 +15,14 @@ const API_BASE = (
 ).replace(/\/+$/, '')
 
 export default function SaveCaseButton({ result }) {
+  const { role } = useAuth()
+
+  if (role !== 'admin') return null
+
+  return <AdminSaveCaseButton result={result} />
+}
+
+function AdminSaveCaseButton({ result }) {
   const token = result?.investigation_token
 
   if (!token) return null
@@ -37,7 +47,7 @@ function SaveCaseAction({ token }) {
     setError('')
 
     try {
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_BASE}/api/cases`,
         {
           method: 'POST',

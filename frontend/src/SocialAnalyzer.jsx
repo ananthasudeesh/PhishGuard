@@ -1,3 +1,4 @@
+import { authenticatedFetch } from './apiClient'
 import ThreatClassification from './components/ThreatClassification'
 import SaveCaseButton from './components/SaveCaseButton'
 
@@ -90,7 +91,7 @@ export default function SocialAnalyzer() {
 
     try {
 
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API}/api/analyze/social`,
         {
           method: 'POST',
@@ -141,7 +142,7 @@ export default function SocialAnalyzer() {
 
     try {
 
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API}/api/report/social`,
         {
           method: 'POST',

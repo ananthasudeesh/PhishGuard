@@ -1,0 +1,124 @@
+.auth-text-button,
+.auth-back-button {
+  display: block;
+  width: 100%;
+  margin-top: 18px;
+  border: none;
+  background: transparent;
+  color: #22d3ee;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.auth-back-button {
+  color: #94a3b8;
+  margin-top: 12px;
+}
+
+.auth-text-button:hover,
+.auth-back-button:hover {
+  color: #f8fafc;
+}
+
+.auth-text-button:disabled,
+.auth-back-button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.auth-text-button:focus-visible,
+.auth-back-button:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 4px;
+}
+
+.auth-success {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(74, 222, 128, .25);
+  background: rgba(74, 222, 128, .08);
+  color: #86efac;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.auth-portal-button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 18px;
+  margin-top: 14px;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  background: #111c30;
+  color: #22d3ee;
+  text-align: left;
+  cursor: pointer;
+}
+
+.auth-portal-button:hover {
+  border-color: #22d3ee;
+  background: #16253b;
+}
+
+.auth-portal-button strong {
+  display: block;
+  color: #f1f5f9;
+  margin-bottom: 5px;
+}
+
+.auth-portal-button small {
+  display: block;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.auth-portal-admin {
+  color: #a78bfa;
+}
+
+.auth-portal-admin:hover {
+  border-color: #a78bfa;
+}
+
+.auth-policy-check {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.5;
+}
+
+.auth-policy-check input {
+  accent-color: #0891b2;
+  flex-shrink: 0;
+}
+
+.login-input input[type="date"] {
+  color-scheme: dark;
+  min-height: 22px;
+}
+
+.login-card .auth-field-hint {
+  margin-top: 8px;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.auth-policy-check input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+.auth-policy-check span {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.auth-portal-button:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 3px;
+}
+

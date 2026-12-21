@@ -1,3 +1,4 @@
+import { authenticatedFetch } from './apiClient'
 import ThreatClassification from './components/ThreatClassification'
 import SaveCaseButton from './components/SaveCaseButton'
 
@@ -102,7 +103,7 @@ export default function QRAnalyzer() {
 
       formData.append('file', file)
 
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API}/api/analyze/qr`,
         {
           method: 'POST',
@@ -161,7 +162,7 @@ export default function QRAnalyzer() {
 
       formData.append('file', file)
 
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API}/api/report/qr`,
         {
           method: 'POST',
