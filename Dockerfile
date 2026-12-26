@@ -8,11 +8,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 RUN apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends \
        libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements-backend.txt .
+
+RUN python -m pip install --upgrade "setuptools>=78.1.1"
 
 RUN python -m pip install \
     -r requirements-backend.txt
@@ -30,6 +33,9 @@ RUN chmod 750 start-backend.sh \
     && mkdir -p /app/data \
     && chown phishguard:phishguard /app/data \
     && chmod 700 /app/data
+
+# Remove unnecessary runtime package installer
+RUN python -m pip check && python -m pip uninstall -y pip
 
 USER phishguard
 
