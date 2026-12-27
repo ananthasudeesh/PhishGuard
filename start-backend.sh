@@ -24,6 +24,14 @@ get_allowed_origins()
 get_frontend_url()
 
 print("Production configuration validated.")
+import os
+import importlib.util
+from importlib.metadata import version
+
+print("[Security] Runtime UID:", os.getuid())
+print("[Security] Runtime GID:", os.getgid())
+print("[Security] Pip removed:", importlib.util.find_spec("pip") is None)
+print("[Security] Setuptools version:", version("setuptools"))
 PY
 
 exec python -m uvicorn backend.main:app \
