@@ -5,30 +5,19 @@ from backend.email_service import send_email
 
 
 def build_password_reset_url(token):
+    from backend.frontend_config import get_frontend_url
+    from urllib.parse import urlencode
+
     if (
         not isinstance(token, str)
         or not 32 <= len(token) <= 128
         or not token.isascii()
     ):
-        raise ValueError("Invalid recovery token.")
+        raise ValueError("Invalid email token.")
 
-    base_url = os.getenv(
-        "PHISHGUARD_FRONTEND_URL",
-        "http://localhost:5173",
-    ).rstrip("/")
+    base = get_frontend_url()
 
-    allowed_origins = {
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    }
-
-    if base_url not in allowed_origins:
-        raise ValueError("Untrusted frontend URL.")
-
-    return (
-        f"{base_url}/reset-password#"
-        + urlencode({"token": token})
-    )
+    return f"{base}/reset-password#{urlencode({'token': token})}"
 
 
 def send_password_reset_email(email, token):

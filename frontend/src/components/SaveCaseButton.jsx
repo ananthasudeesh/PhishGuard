@@ -1,3 +1,4 @@
+import { API_BASE as PHISHGUARD_API_BASE } from '../apiClient'
 import { useAuth } from '../AuthContext'
 import { authenticatedFetch } from '../apiClient'
 import './SaveCaseButton.css'
@@ -11,7 +12,7 @@ import {
 
 const API_BASE = (
   import.meta.env.VITE_API_BASE_URL ||
-  'http://127.0.0.1:8000'
+  PHISHGUARD_API_BASE
 ).replace(/\/+$/, '')
 
 export default function SaveCaseButton({ result }) {

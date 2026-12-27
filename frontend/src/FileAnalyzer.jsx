@@ -1,3 +1,4 @@
+import { API_BASE as PHISHGUARD_API_BASE } from './apiClient'
 import { authenticatedFetch } from './apiClient'
 import ThreatClassification from './components/ThreatClassification'
 import SaveCaseButton from './components/SaveCaseButton'
@@ -19,7 +20,7 @@ import {
   Target,
 } from 'lucide-react'
 
-const API = 'http://127.0.0.1:8000'
+const API = PHISHGUARD_API_BASE
 const MAX_SIZE = 25 * 1024 * 1024
 
 export default function FileAnalyzer() {

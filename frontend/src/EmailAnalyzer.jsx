@@ -1,3 +1,4 @@
+import { API_BASE as PHISHGUARD_API_BASE } from './apiClient'
 import { authenticatedFetch } from './apiClient'
 import ThreatClassification from './components/ThreatClassification'
 import SaveCaseButton from './components/SaveCaseButton'
@@ -70,7 +71,7 @@ export default function EmailAnalyzer() {
       formData.append('file', file)
 
       const response = await authenticatedFetch(
-        'http://127.0.0.1:8000/api/analyze/email',
+        `${PHISHGUARD_API_BASE}/api/analyze/email`,
         {
           method: 'POST',
           body: formData,
@@ -117,7 +118,7 @@ export default function EmailAnalyzer() {
       formData.append('file', file)
 
       const response = await authenticatedFetch(
-        'http://127.0.0.1:8000/api/report/email',
+        `${PHISHGUARD_API_BASE}/api/report/email`,
         {
           method: 'POST',
           body: formData,

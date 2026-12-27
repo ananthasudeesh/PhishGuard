@@ -2,11 +2,12 @@
 
 import sqlite3
 from pathlib import Path
+from backend.storage_config import DATA_DIR
 from contextlib import contextmanager
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-DB_PATH = BASE_DIR / "data" / "cases" / "phishguard.sqlite3"
+DB_PATH = DATA_DIR / "cases" / "phishguard.sqlite3"
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS cases (

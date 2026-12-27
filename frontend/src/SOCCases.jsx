@@ -1,3 +1,4 @@
+import { API_BASE as PHISHGUARD_API_BASE } from './apiClient'
 import { authenticatedFetch } from './apiClient'
 import { useEffect, useState } from 'react'
 import {
@@ -14,7 +15,7 @@ import {
 import ThreatClassification from './components/ThreatClassification'
 import './SOCCases.css'
 
-const API = 'http://127.0.0.1:8000'
+const API = PHISHGUARD_API_BASE
 
 const TRANSITIONS = {
   open: ['investigating'],

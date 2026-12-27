@@ -1,3 +1,4 @@
+import { API_BASE as PHISHGUARD_API_BASE } from './apiClient'
 import { authenticatedFetch } from './apiClient'
 import ThreatClassification from './components/ThreatClassification'
 import SaveCaseButton from './components/SaveCaseButton'
@@ -122,7 +123,7 @@ export function URLAnalyzer() {
 
     try {
       const response = await authenticatedFetch(
-        'http://127.0.0.1:8000/api/analyze/url',
+        `${PHISHGUARD_API_BASE}/api/analyze/url`,
         {
           method: 'POST',
           headers: {
@@ -164,7 +165,7 @@ export function URLAnalyzer() {
 
     try {
       const response = await authenticatedFetch(
-        'http://127.0.0.1:8000/api/report/url',
+        `${PHISHGUARD_API_BASE}/api/report/url`,
         {
           method: 'POST',
           headers: {

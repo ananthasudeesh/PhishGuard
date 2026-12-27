@@ -8,32 +8,19 @@ from backend.email_service import send_email
 
 
 def build_verification_url(token):
+    from backend.frontend_config import get_frontend_url
+    from urllib.parse import urlencode
 
-    if not isinstance(token, str):
-        raise ValueError("Invalid verification token.")
+    if (
+        not isinstance(token, str)
+        or not 32 <= len(token) <= 128
+        or not token.isascii()
+    ):
+        raise ValueError("Invalid email token.")
 
-    if not 32 <= len(token) <= 128:
-        raise ValueError("Invalid verification token.")
+    base = get_frontend_url()
 
-    base_url = os.getenv(
-        "PHISHGUARD_FRONTEND_URL",
-        "http://localhost:5173",
-    ).rstrip("/")
-
-    allowed_origins = {
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    }
-
-    if base_url not in allowed_origins:
-        raise RuntimeError(
-            "Invalid local frontend configuration."
-        )
-
-    return (
-        f"{base_url}/verify-email#"
-        + urlencode({"token": token})
-    )
+    return f"{base}/verify-email#{urlencode({'token': token})}"
 
 
 def send_verification_email(recipient, token):

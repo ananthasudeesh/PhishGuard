@@ -1,3 +1,4 @@
+import { API_BASE as PHISHGUARD_API_BASE } from './apiClient'
 import { authenticatedFetch } from './apiClient'
 import ThreatClassification from './components/ThreatClassification'
 import SaveCaseButton from './components/SaveCaseButton'
@@ -20,7 +21,7 @@ import {
   Search,
 } from 'lucide-react'
 
-const API = 'http://127.0.0.1:8000'
+const API = PHISHGUARD_API_BASE
 const MAX_LENGTH = 50000
 
 const PLATFORMS = [

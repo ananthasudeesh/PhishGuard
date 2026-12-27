@@ -1,13 +1,14 @@
 """Secure storage for registered PhishGuard users."""
 
 from pathlib import Path
+from backend.storage_config import DATA_DIR
 from backend.database import get_connection
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 USER_DB_PATH = (
-    BASE_DIR / "data" / "users"
+    DATA_DIR / "users"
     / "phishguard_users.sqlite3"
 )
 

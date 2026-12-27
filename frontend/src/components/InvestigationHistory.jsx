@@ -1,3 +1,4 @@
+import { API_BASE as PHISHGUARD_API_BASE } from '../apiClient'
 import { authenticatedFetch } from '../apiClient'
 import { useEffect, useState } from 'react'
 import {
@@ -12,7 +13,7 @@ import './InvestigationHistory.css'
 
 const API = (
   import.meta.env.VITE_API_BASE_URL ||
-  'http://127.0.0.1:8000'
+  PHISHGUARD_API_BASE
 ).replace(/\/+$/, '')
 
 const INITIAL_FILTERS = {
